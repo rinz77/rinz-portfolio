@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>rinz — Sound Design</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+	:root {
+	--bg: #0a0a0a;
+	--bg2: #111111;
+	--bg3: #181818;
+	--accent: #c8ff00;
+	--accent2: #ff6b35;
+	--text: #f0ede6;
+	--muted: #999999;
+	--border: #222;
+	}
+
+	*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+	html { scroll-behavior: smooth; }
+
+	body {
+	background: var(--bg);
+	color: var(--text);
+	font-family: 'Space Mono', monospace;
+	font-size: 14px;
+	line-height: 1.7;
+	overflow-x: hidden;
+	}
+
+	/* Noise overlay */
+	body::before {
+	content: '';
+	position: fixed;
+	inset: 0;
+	background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+	pointer-events: none;
+	z-index: 9990;
+	}
+
+	/* Nav */
+	nav {
+	position: fixed;
+	top: 0; left: 0; right: 0;
+	z-index: 100;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 24px 48px;
+	transition: background 0.3s, border-color 0.3s;
+	border-bottom: 1px solid transparent;
+	}
+	nav.scrolled {
+	background: rgba(10,10,10,0.92);
+	border-color: var(--border);
+	backdrop-filter: blur(12px);
+	}
+	.nav-logo {
+	font-family: 'Syne', sans-serif;
+	font-weight: 800;
+	font-size: 20px;
+	letter-spacing: 0.1em;
+	color: var(--accent);
+	text-decoration: none;
+	}
+	.nav-links { display: flex; gap: 32px; list-style: none; }
+	.nav-links a {
+	color: var(--muted);
+	text-decoration: none;
+	font-size: 11px;
+	letter-spacing: 0.15em;
+	text-transform: uppercase;
+	transition: color 0.2s;
+	}
+	.nav-links a:hover { color: var(--text); }
+
+	/* Hero */
+	#hero {
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	padding: 48px 48px 80px;
+	position: relative;
+	overflow: hidden;
+	}
+
+	.hero-bg {
+	position: absolute; inset: 0;
+	background:
+	radial-gradient(ellipse 60% 50% at 80% 20%, rgba(200,255,0,0.04) 0%, transparent 60%),
+	radial-gradient(ellipse 40% 60% at 10% 80%, rgba(255,107,53,0.05) 0%, transparent 50%);
+	pointer-events: none;
+	}
+
+	.waveform {
+	position: absolute;
+	top: 50%; left: 0; right: 0;
+	transform: translateY(-50%);
+	opacity: 0.05;
+	pointer-events: none;
+	}
+
+	.hero-label {
+	font-size: 11px;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+	color: var(--accent);
+	margin-bottom: 24px;
+	position: relative;
+	}
+
+	.hero-title {
+	font-family: 'Syne', sans-serif;
+	font-weight: 800;
+	font-size: clamp(64px, 12vw, 140px);
+	line-height: 0.92;
+	letter-spacing: -0.02em;
+	margin-bottom: 40px;
+	position: relative;
+	}
+
+	.hero-title .outline {
+	display: block;
+	-webkit-text-stroke: 1px var(--muted);
+	color: transparent;
+	}
+
+	.hero-bottom {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-end;
+	gap: 24px;
+	position: relative;
+	}
+
+	.hero-desc {
+	max-width: 380px;
+	color: var(--muted);
+	font-size: 13px;
+	line-height: 1.9;
+	}
+	.hero-desc .zh {
+	display: block;
+	color: #333;
+	font-size: 11px;
+	margin-top: 6px;
+	}
+
+	.hero-scroll {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	color: var(--muted);
+	font-size: 10px;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+	}
+	.scroll-line {
+	width: 1px; height: 60px;
+	background: linear-gradient(to bottom, var(--muted), transparent);
+	animation: pulse 2s ease-in-out infinite;
+	}
+	@keyframes pulse { 0%,100%{opacity:.3} 50%{opacity:1} }
+
+	/* Work */
+	#work { border-top: none; padding: 48px 48px 100px; }
+
+	.section-label {
+	font-size: 10px;
+	letter-spacing: 0.22em;
+	text-transform: uppercase;
+	color: var(--accent);
+	margin-bottom: 48px;
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	}
+	.section-label::after {
+	content:''; width:40px; height:1px;
+	background: var(--accent); opacity:.4;
+	}
+
+	.work-grid { display: grid; gap: 2px; }
+
+	.work-item {
+	background: var(--bg2);
+	border: 1px solid var(--border);
+	padding: 40px 48px;
+	display: grid;
+	grid-template-columns: 64px 1fr;
+	gap: 32px;
+	align-items: start;
+	transition: background .25s, border-color .25s;
+	position: relative;
+	overflow: visible;
+	}
+	.work-item::after {
+	content:'';
+	position:absolute; inset:0;
+	background: linear-gradient(135deg, rgba(200,255,0,0.02), transparent);
+	opacity:0; transition: opacity .3s;
+	pointer-events: none;
+	}
+	.work-item:hover { background: var(--bg3); border-color: #2a2a2a; }
+	.work-item:hover::after { opacity:1; }
+
+	.work-num {
+	font-family: 'Syne', sans-serif;
+	font-size: 11px; letter-spacing: .12em;
+	color: var(--muted); padding-top: 4px;
+	}
+
+	.work-title {
+	font-family: 'Syne', sans-serif;
+	font-weight: 600; font-size: 22px;
+	margin-bottom: 6px; letter-spacing: -.01em;
+	}
+	.work-subtitle {
+	color: var(--muted); font-size: 11px;
+	letter-spacing: .1em; margin-bottom: 14px;
+	}
+	.work-desc {
+	color: #3a3a3a; font-size: 12px;
+	max-width: 520px; line-height: 1.85;
+	}
+	.work-desc .en { color: var(--muted); display: block; margin-bottom: 4px; }
+
+	.work-tags {
+	display: flex; flex-wrap: wrap;
+	gap: 6px; margin-top: 18px;
+	}
+	.tag {
+	font-size: 10px; letter-spacing: .12em;
+	text-transform: uppercase; padding: 3px 9px;
+	border: 1px solid var(--border); color: var(--muted);
+	}
+	.tag.hi { border-color: var(--accent); color: var(--accent); }
+
+	.video-embed {
+	margin-top: 24px;
+	max-width: 500px;
+	background: #000;
+	border: 1px solid var(--border);
+	overflow: hidden;
+	}
+	.video-embed video {
+	width: 100%;
+	display: block;
+	}
+	.video-embed iframe {
+	width: 100%; height: 281px;
+	border: none;
+	display: block;
+	}
+	.video-placeholder {
+	width: 100%; height: 281px;
+	display: flex; align-items: center; justify-content: center;
+	gap: 12px; color: var(--muted); font-size: 11px;
+	letter-spacing: .12em;
+	}
+	.play-btn {
+	width: 40px; height: 40px;
+	border: 1px solid #333; border-radius: 50%;
+	display: flex; align-items: center; justify-content: center;
+	flex-shrink: 0;
+	}
+	.play-tri {
+	width:0; height:0;
+	border-top: 6px solid transparent;
+	border-bottom: 6px solid transparent;
+	border-left: 10px solid var(--muted);
+	margin-left: 2px;
+	}
+
+	/* About */
+	#about {
+	border-top: 1px solid var(--border);
+	padding: 100px 48px;
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 80px;
+	}
+
+	.about-title {
+	font-family: 'Syne', sans-serif;
+	font-weight: 800;
+	font-size: clamp(36px, 4.5vw, 52px);
+	line-height: 1.05; letter-spacing: -.02em;
+	margin-bottom: 28px;
+	}
+	.about-text { color: var(--muted); font-size: 13px; line-height: 1.9; margin-bottom: 12px; }
+
+	.skills-grid {
+	display: grid; grid-template-columns: 1fr 1fr;
+	gap: 1px; background: var(--border);
+	border: 1px solid var(--border); margin-top: 40px;
+	}
+	.skill-item { background: var(--bg); padding: 20px 22px; }
+	.skill-cat {
+	  font-size: 11px;
+	  letter-spacing: .15em;
+	  text-transform: uppercase;
+	  color: var(--accent);
+	  margin-bottom: 8px;
+	}
+	.skill-list {
+	  color: var(--muted);
+	  font-size: 14px;
+	  line-height: 1.85;
+	}
+
+	/* Contact */
+	#contact {
+	border-top: 1px solid var(--border);
+	padding: 120px 48px;
+	text-align: center;
+	}
+	.contact-big {
+	font-family: 'Syne', sans-serif;
+	font-weight: 800;
+	font-size: clamp(40px, 8vw, 88px);
+	line-height: 1; letter-spacing: -.03em;
+	margin-bottom: 48px;
+	}
+	.contact-big span { color: var(--accent); }
+
+	.contact-links {
+	display: flex; justify-content: center;
+	gap: 40px; flex-wrap: wrap;
+	}
+	.contact-link {
+	color: var(--muted); text-decoration: none;
+	font-size: 12px; letter-spacing: .15em;
+	text-transform: uppercase;
+	border-bottom: 1px solid transparent;
+	padding-bottom: 2px; transition: color .2s, border-color .2s;
+	}
+	.contact-link:hover { color: var(--text); border-color: var(--muted); }
+
+	footer {
+	border-top: 1px solid var(--border);
+	padding: 22px 48px;
+	display: flex; justify-content: space-between; align-items: center;
+	color: var(--muted); font-size: 11px; letter-spacing: .1em;
+	}
+
+	/* Reveal */
+	.reveal { opacity:0; transform:translateY(28px); transition: opacity .7s ease, transform .7s ease; }
+	.reveal.on { opacity:1; transform:translateY(0); }
+
+	/* Dimmed coming soon */
+	.coming { opacity: .35; }
+
+	@media(max-width:768px){
+	nav, #hero, #work, #about, #contact { padding-left:24px; padding-right:24px; }
+	.work-item { grid-template-columns: 1fr; gap:12px; padding:28px 24px; }
+	.work-num { display:none; }
+	#about { grid-template-columns:1fr; gap:40px; }
+	footer { flex-direction:column; gap:8px; text-align:center; }
+	}
+
+	/* Work Categories */
+	.work-category { border: 1px solid var(--border); margin-bottom: 2px; }
+
+	.work-cat-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 28px 48px;
+	cursor: pointer;
+	background: var(--bg2);
+	transition: background 0.2s;
+	user-select: none;
+	}
+	.work-cat-header:hover { background: var(--bg3); }
+
+	.work-cat-left { display: flex; align-items: center; gap: 28px; }
+
+	.work-cat-num {
+	font-family: 'Syne', sans-serif;
+	font-size: 11px;
+	letter-spacing: 0.12em;
+	color: var(--muted);
+	}
+
+	.work-cat-title {
+	font-family: 'Syne', sans-serif;
+	font-weight: 700;
+	font-size: 20px;
+	letter-spacing: -0.01em;
+	margin-bottom: 4px;
+	}
+
+	.work-cat-sub {
+	font-size: 11px;
+	letter-spacing: 0.1em;
+	color: var(--muted);
+	}
+
+	.work-cat-arrow {
+	color: var(--accent);
+	font-size: 12px;
+	transition: transform 0.3s ease;
+	}
+
+	.work-cat-body {
+	overflow: hidden;
+	max-height: 0;
+	transition: max-height 0.5s ease;
+	}
+
+	.work-cat-body.open { max-height: 3000px; }
+
+	.work-cat-arrow.open { transform: rotate(180deg); }
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <a href="#hero" class="nav-logo">rinz</a>
+  <ul class="nav-links">
+    <li><a href="#reel">Demo Reel</a></li>
+    <li><a href="#work">作品 / Work</a></li>
+    <li><a href="#about">关于 / About</a></li>
+    <li><a href="#contact">联系 / Contact</a></li>
+  </ul>
+</nav>
+
+<section id="hero">
+  <div class="hero-bg"></div>
+  <svg class="waveform" viewBox="0 0 1440 100" preserveAspectRatio="none" height="100">
+    <polyline fill="none" stroke="#c8ff00" stroke-width="1"
+      points="0,50 30,50 40,18 52,82 62,28 74,72 84,42 96,60 108,48 120,54
+              140,50 160,50 172,14 184,86 194,22 206,78 216,36 228,66 238,48 252,54
+              272,50 292,50 302,18 314,82 324,28 336,72 346,42 358,60 368,48 382,54
+              402,50 422,50 432,14 444,86 454,22 466,78 476,36 488,66 498,48 512,54
+              540,50 560,50 572,18 584,82 594,28 606,72 616,42 628,60 638,48 652,54
+              680,50 700,50 710,14 722,86 732,22 744,78 754,36 766,66 776,48 790,54
+              810,50 830,50 840,18 852,82 862,28 874,72 884,42 896,60 906,48 920,54
+              940,50 960,50 970,14 982,86 992,22 1004,78 1014,36 1026,66 1036,48 1050,54
+              1070,50 1090,50 1100,18 1112,82 1122,28 1134,72 1144,42 1156,60 1166,48 1180,54
+              1200,50 1220,50 1230,14 1242,86 1252,22 1264,78 1274,36 1286,66 1296,48 1310,54
+              1330,50 1360,50 1370,18 1382,82 1392,28 1404,72 1414,42 1426,60 1436,48 1440,54"/>
+  </svg>
+
+  <div style="position:relative;z-index:1;">
+    <p class="hero-label">Sound Design Portfolio</p>
+    <h1 class="hero-title">
+      rinz
+      <span class="outline">SOUND</span>
+    </h1>
+    <div class="hero-bottom">
+      <p class="hero-desc">
+        <span class="zh" style="font-size:15px; color: var(--text);">游戏音效设计 · 互动音频 · Wwise 集成</span>
+        Game audio &amp; sound design.<br>
+        Specializing in interactive audio, sound redesign, and middleware integration.
+      </p>
+      <div class="hero-scroll">
+        <div class="scroll-line"></div>
+        SCROLL
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="reel" style="margin-top: 48px; padding: 0 48px 80px; position:relative; z-index:1; width:100%; display:flex; flex-direction:column; align-items:center;">
+  <p style="font-family:'Syne',sans-serif; font-weight:800; font-size:clamp(28px,4vw,48px); letter-spacing:-0.02em; color:var(--text); margin-bottom:8px;">作品集 Demo Reel</p>
+  <p style="font-size:10px; letter-spacing:0.22em; text-transform:uppercase; color:var(--accent); margin-bottom:12px;">Demo Reel · 剪辑版</p>
+  <p style="font-size:12px; color:var(--muted); margin-bottom:24px; letter-spacing:0.05em;">以下为声音设计作品剪辑版</p>
+  <div style="width:100%; max-width:960px; aspect-ratio:16/9; border:1px solid var(--border); overflow:hidden; background:var(--bg2);">
+    <video controls style="width:100%; height:100%; display:block;" preload="none">
+      <source src="https://my-portfolio-videos.oss-cn-shenzhen.aliyuncs.com/%E6%B8%B8%E6%88%8F%E9%9F%B3%E6%95%88%E8%AE%BE%E8%AE%A1_Sound%20Design%20Demo%20Reel%202026.mp4" type="video/mp4">
+    </video>
+  </div>
+  <p style="font-size:13px; color:var(--muted); margin-top:10px; letter-spacing:0.05em;">
+    视频存储于云服务器，若无法播放请前往
+    <a href="https://www.bilibili.com/video/BV166XjByExx/" target="_blank" style="color:var(--accent); text-decoration:none;">Bilibili 观看</a>
+  </p>
+</div>
+
+<section id="work">
+  <p class="section-label">作品集 / Selected Work</p>
+  <div class="work-grid">
+
+    <!-- 栏目一：游戏 CG 音效重置 -->
+    <div class="work-category">
+      <div class="work-cat-header" onclick="toggleCat(this)">
+        <div class="work-cat-left">
+          <span class="work-cat-num">01</span>
+          <div>
+            <p class="work-cat-title">游戏 CG 音效重置</p>
+            <p class="work-cat-sub">CG Sound Redesign</p>
+          </div>
+        </div>
+        <span class="work-cat-arrow">▼</span>
+      </div>
+      <div class="work-cat-body">
+
+        <!-- 视频 01 任天堂 -->
+        <div class="work-item reveal">
+          <span class="work-num">01</span>
+          <div>
+            <h2 class="work-title">任天堂全明星大乱斗</h2>
+            <p class="work-subtitle">Super Smash Bros · CG 音效重置</p>
+            <p class="work-desc">
+              <span style="font-size:13px; color:var(--text); display:block; margin-bottom:4px;">以魔法为核心，强调冲击瞬间与魔幻质感。</span>
+              <span class="en">Centered around magic, emphasizing impactful moments and a rich, mystical aesthetic.</span>
+            </p>
+            <div class="work-tags">
+              <span class="tag hi">Redesign</span>
+              <span class="tag">Cinematic</span>
+              <span class="tag">Impact</span>
+              <span class="tag">Sync</span>
+            </div>
+            <div class="video-embed">
+              <video controls preload="none" style="width:100%; display:block;">
+                <source src="https://my-portfolio-videos.oss-cn-shenzhen.aliyuncs.com/%E6%B8%B8%E6%88%8F%E9%9F%B3%E6%95%88%E8%AE%BE%E8%AE%A1_%E4%BB%BB%E5%A4%A9%E5%A0%82%E5%85%A8%E6%98%8E%E6%98%9F%E5%A4%A7%E4%B9%B1%E6%96%97_Super%20Smash%20Bros%20Sound%20Redesign.mp4" type="video/mp4">
+              </video>
+            </div>
+            <p style="font-size:13px; color:var(--muted); margin-top:10px; letter-spacing:0.05em;">
+              视频存储于云服务器，若无法播放请前往
+              <a href="https://www.bilibili.com/video/BV1FoXVBTE3q/" target="_blank" style="color:var(--accent); text-decoration:none;">Bilibili 观看</a>
+            </p>
+          </div>
+        </div>
+
+        <!-- 视频 02 对马岛 -->
+        <div class="work-item reveal">
+          <span class="work-num">02</span>
+          <div>
+            <h2 class="work-title">对马岛之魂</h2>
+            <p class="work-subtitle">Ghost of Tsushima · CG 音效重置</p>
+            <p class="work-desc">
+              <span style="font-size:13px; color:var(--text); display:block; margin-bottom:4px;">注重自然环境氛围的真实还原，以及武士战斗中打击反馈的真实质感表现。</span>
+              <span class="en">Focused on realistic recreation of natural environmental ambience and authentic, grounded samurai combat impact design.</span>
+            </p>
+            <div class="work-tags">
+              <span class="tag hi">Cinematic</span>
+              <span class="tag">Realistic</span>
+              <span class="tag">Foley</span>
+              <span class="tag">Ambience</span>
+            </div>
+            <div class="video-embed">
+              <video controls preload="none" style="width:100%; display:block;">
+                <source src="https://my-portfolio-videos.oss-cn-shenzhen.aliyuncs.com/%E6%B8%B8%E6%88%8F%E9%9F%B3%E6%95%88%E8%AE%BE%E8%AE%A1_%E5%AF%B9%E9%A9%AC%E5%B2%9B%E4%B9%8B%E9%AD%82_Ghost%20of%20Tsushima%20Sound%20Redesign.mp4" type="video/mp4">
+              </video>
+            </div>
+            <p style="font-size:13px; color:var(--muted); margin-top:10px; letter-spacing:0.05em;">
+              视频存储于云服务器，若无法播放请前往
+              <a href="https://www.bilibili.com/video/BV1kQXVBzE7u/" target="_blank" style="color:var(--accent); text-decoration:none;">Bilibili 观看</a>
+            </p>
+          </div>
+        </div>
+
+        <!-- 视频 03 VALORANT -->
+        <div class="work-item reveal">
+          <span class="work-num">03</span>
+          <div>
+            <h2 class="work-title">瓦罗兰特</h2>
+            <p class="work-subtitle">VALORANT · CG 音效重置</p>
+            <p class="work-desc">
+              <span style="font-size:13px; color:var(--text); display:block; margin-bottom:4px;">以合成器为部分音色来源，打造科技感与未来感并存的音效风格。</span>
+              <span class="en">Using synthesizers as part of the sound source to create a stylized audio design that blends both technological and futuristic aesthetics.</span>
+            </p>
+            <div class="work-tags">
+              <span class="tag hi">Cinematic</span>
+              <span class="tag">Stylized</span>
+              <span class="tag">Synthesis</span>
+              <span class="tag">Tech</span>
+            </div>
+            <div class="video-embed">
+              <video controls preload="none" style="width:100%; display:block;">
+                <source src="https://my-portfolio-videos.oss-cn-shenzhen.aliyuncs.com/%E6%B8%B8%E6%88%8F%E9%9F%B3%E6%95%88%E8%AE%BE%E8%AE%A1_%E7%93%A6%E7%BD%97%E5%85%B0%E7%89%B9_VALORANT%20Sound%20Redesign.mp4" type="video/mp4">
+              </video>
+            </div>
+            <p style="font-size:13px; color:var(--muted); margin-top:10px; letter-spacing:0.05em;">
+              视频存储于云服务器，若无法播放请前往
+              <a href="https://www.bilibili.com/video/BV1qcX5BYE7D/" target="_blank" style="color:var(--accent); text-decoration:none;">Bilibili 观看</a>
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 栏目二：Gameplay 音效制作 -->
+    <div class="work-category">
+      <div class="work-cat-header" onclick="toggleCat(this)">
+        <div class="work-cat-left">
+          <span class="work-cat-num">02</span>
+          <div>
+            <p class="work-cat-title">Gameplay 音效制作</p>
+            <p class="work-cat-sub">Gameplay Sound Design</p>
+          </div>
+        </div>
+        <span class="work-cat-arrow">▼</span>
+      </div>
+      <div class="work-cat-body">
+        <div class="work-item reveal">
+          <span class="work-num">01</span>
+          <div>
+            <h2 class="work-title">空之轨迹 the 1st</h2>
+            <p class="work-subtitle">Sora no Kiseki the 1st · Gameplay 音效重置</p>
+            <p class="work-desc">
+              <span style="font-size:13px; color:var(--text); display:block; margin-bottom:4px;">针对经典 JRPG 的战斗、UI 进行全面重置。</span>
+              <span class="en">A complete audio redesign of combat systems and UI sound effects for a classic JRPG experience.</span>
+            </p>
+            <div class="work-tags">
+              <span class="tag hi">Gameplay</span>
+              <span class="tag">RPG</span>
+              <span class="tag">UI</span>
+              <span class="tag">Combat</span>
+            </div>
+            <div class="video-embed">
+              <video controls preload="none" style="width:100%; display:block;">
+                <source src="https://my-portfolio-videos.oss-cn-shenzhen.aliyuncs.com/%E6%B8%B8%E6%88%8F%E9%9F%B3%E6%95%88%E8%AE%BE%E8%AE%A1_%E7%A9%BA%E4%B9%8B%E8%BD%A8%E8%BF%B9%20the%201st_Sora%20no%20Kiseki%20the%201st%20Sound%20Redesign.mp4" type="video/mp4">
+              </video>
+            </div>
+            <p style="font-size:13px; color:var(--muted); margin-top:10px; letter-spacing:0.05em;">
+              视频存储于云服务器，若无法播放请前往
+              <a href="https://www.bilibili.com/video/BV1FoXVBTEtv/" target="_blank" style="color:var(--accent); text-decoration:none;">Bilibili 观看</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 栏目三：Wwise × Unity -->
+    <div class="work-category">
+      <div class="work-cat-header" onclick="toggleCat(this)">
+        <div class="work-cat-left">
+          <span class="work-cat-num">03</span>
+          <div>
+            <p class="work-cat-title">Wwise × Unity</p>
+            <p class="work-cat-sub">中间件技术演示 · Middleware Demo</p>
+          </div>
+        </div>
+        <span class="work-cat-arrow">▼</span>
+      </div>
+      <div class="work-cat-body">
+        <div class="work-item reveal">
+          <span class="work-num">01</span>
+          <div>
+            <h2 class="work-title">Wwise × Unity Integration</h2>
+            <p class="work-subtitle">中间件技术演示 · Middleware Demo</p>
+            <p class="work-desc">
+              <span style="font-size:13px; color:var(--text); display:block; margin-bottom:4px;">Wwise 在 Unity 中的完整集成演示，包含事件驱动、RTPC 参数与自适应音乐状态。</span>
+              <span class="en">Technical demo of Wwise integrated into Unity. Event-driven audio, RTPC, adaptive music.</span>
+            </p>
+            <div class="work-tags">
+              <span class="tag hi">Wwise</span>
+              <span class="tag hi">Unity</span>
+              <span class="tag">RTPC</span>
+              <span class="tag">Adaptive Audio</span>
+              <span class="tag">技术演示</span>
+            </div>
+            <div class="video-embed">
+              <video controls preload="none" style="width:100%; display:block;">
+                <source src="https://my-portfolio-videos.oss-cn-shenzhen.aliyuncs.com/Wwise_Unity3DGameKit_%E5%8E%9F%E5%88%9B%E9%9F%B3%E6%95%88%E8%AE%BE%E8%AE%A1%E4%B8%8E%E9%9B%86%E6%88%90%E5%AE%9E%E7%8E%B0.mp4" type="video/mp4">
+              </video>
+            </div>
+            <p style="font-size:13px; color:var(--muted); margin-top:10px; letter-spacing:0.05em;">
+              视频存储于云服务器，若无法播放请前往
+              <a href="https://www.bilibili.com/video/BV1ZcX5BYEwr/" target="_blank" style="color:var(--accent); text-decoration:none;">Bilibili 观看</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section id="about">
+  <div>
+    <p class="section-label">关于 / About</p>
+    <h2 class="about-title">Designing<br>Sound<br>from Zero.</h2>
+    <p class="about-text" style="font-size:15px; color: var(--text);">
+      游戏音效设计方向求职，专注 Gameplay 与 CG 音效设计。擅长音效重制与互动音频制作，关注声音在游戏交互中的反馈逻辑与沉浸式表现。具备多风格编曲经验，涵盖嘻哈、流行伴奏与 Vocaloid 制作，对音乐结构与情绪走向有较深的理解，能在音效设计中融入更完整的听觉叙事视角，CET-6 + JLPT N2。
+    </p>
+    <p class="about-text">
+      Focused on game sound design, with hands-on experience in Gameplay and CG audio. Specializing in sound redesign and interactive audio — always thinking about how sound shapes feedback and pulls players deeper into the world. Composing background keeps things grounded: hip-hop, pop arrangement, and Vocaloid production have trained an ear for structure, dynamics, and emotional pacing that feeds directly into how I approach SFX, CET-6 + JLPT N2.
+    </p>
+  </div>
+
+  <div>
+    <p class="section-label">工具 / Tools</p>
+    <div class="skills-grid">
+      <div class="skill-item">
+        <p class="skill-cat">DAW</p>
+        <p class="skill-list">Reaper / FL Studio<br>Recording &amp; Editing</p>
+      </div>
+      <div class="skill-item">
+        <p class="skill-cat">Mixing / 混音</p>
+        <p class="skill-list">Game audio mixing<br>Music mixing</p>
+      </div>
+      <div class="skill-item">
+        <p class="skill-cat">Middleware / 中间件</p>
+        <p class="skill-list">Wwise</p>
+      </div>
+      <div class="skill-item">
+        <p class="skill-cat">Engine / 引擎</p>
+        <p class="skill-list">Unity<br>Integration</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <h2 class="contact-big">Let's<br><span>Work</span><br>Together.</h2>
+  <div class="contact-links">
+    <a href="mailto:weijuntao777@gmail.com" class="contact-link">✉ weijuntao777@gmail.com</a>
+    <a href="https://space.bilibili.com/18001987" target="_blank" class="contact-link">▶ Bilibili</a>
+    <a href="https://music.163.com/#/artist?id=33427115" target="_blank" class="contact-link">♫ 网易云音乐</a>
+    <a href="#" class="contact-link"
+       onclick="navigator.clipboard.writeText('Koiwananiirodattano');this.textContent='💬 已复制！';setTimeout(()=>this.textContent='💬 WeChat: Koiwananiirodattano',2000);return false;">
+      💬 WeChat: Koiwananiirodattano
+    </a>
+  </div>
+</section>
+
+<footer>
+  <span>© 2026 rinz</span>
+  <span style="color:#222">Sound Design Portfolio</span>
+  <span>Built with intent.</span>
+</footer>
+
+<script>
+  function toggleCat(header) {
+    const body = header.nextElementSibling;
+    const arrow = header.querySelector('.work-cat-arrow');
+    body.classList.toggle('open');
+    arrow.classList.toggle('open');
+  }
+
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Only trigger reveal animation when item is actually visible (handles collapsed sections)
+  const els = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting && e.intersectionRatio > 0) {
+        const el = e.target;
+        // Check if element has actual visible height (i.e. not inside a collapsed section)
+        if (el.offsetHeight > 0) {
+          el.classList.add('on');
+          io.unobserve(el);
+        }
+      }
+    });
+  }, { threshold: 0.08 });
+  els.forEach(el => io.observe(el));
+
+  // Re-check reveals when a category is opened
+  document.querySelectorAll('.work-cat-header').forEach(header => {
+    header.addEventListener('click', () => {
+      setTimeout(() => {
+        els.forEach(el => {
+          if (!el.classList.contains('on')) {
+            const rect = el.getBoundingClientRect();
+            if (rect.top < window.innerHeight && rect.bottom > 0 && el.offsetHeight > 0) {
+              el.classList.add('on');
+            }
+          }
+        });
+      }, 550); // wait for CSS transition to finish
+    });
+  });
+</script>
+</body>
+</html>
